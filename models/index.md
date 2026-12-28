@@ -9,6 +9,7 @@ okf_version: "0.1"
 # Subdirectories
 
 * [actpp](actpp/)
+* [alpamayo](alpamayo/)
 * [bevfusion](bevfusion/) - 组件复用，包含目标检测和多任务定制工程。
 * [efficientsam3](efficientsam3/) - EfficientSAM3 的模型版本、硬件目标适配经验与证据。
 * [flashocc](flashocc/) - FlashOCC 的模型版本、硬件目标适配经验与证据。
