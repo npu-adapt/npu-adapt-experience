@@ -1,5 +1,6 @@
 # Concepts
 
+* [采样后 TE reload 从 34 s 降到 6–8 s：先 empty_cache 清 allocator 缓存](empty-cache-before-text-encoder-reload.md)
 * [BF16 RoPE 改走 npu_rotary_mul：CP2 720p/35 步 V2W 总耗时 544→513 s，输出逐位一致](fused-rope-npu-rotary-mul.md)
 * [单进程多视角 CP=1 时 CP 组为 None：encode/decode 的 get_process_group_ranks 报 KeyError](multiview-cp1-none-group-fallback.md)
 * [多视角 DiT 的 Attention/I2VCrossAttention 漏传 backend，回落到不存在的 TransformerEngine](multiview-dit-attention-backend-forwarding.md)
