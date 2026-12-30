@@ -3,7 +3,7 @@ type: Experience
 kind: fix
 id: qwen3-4b/4b/atlas-900-a3-ascend-910c/inference/npu-side/msprof-foreground-and-manual-export
 title: Qwen3-4B msprof 包后台拉起的 vllm 提前退出报 Failed to find profiling data，前台运行加手动导出
-summary: A3 上用 start_server.sh 后台拉起 vllm 再包 msprof 时 msprof 随 bash 提前退出报 Failed to find profiling data，且 msprof 靠进程正常退出触发导出 kill -9 后无产物；改 vllm 前台跑在 msprof 下（--task-time=l1 --ai-core=on --ascendcl=off --runtime-api=off --storage-limit=4096MB），收尾 pkill -TERM 并 wait，被强杀时手动 msprof --export=on 后成功采得 die8 29.9 万/die9 31.3 万条算子记录、60 类算子全可见，采集期 P99 287.83 vs 无 profiling 291.90ms 开销 1.4%。
+summary: A3 上后台启动 vLLM 导致 msprof 提前退出，报 Failed to find profiling data。改为前台采集，并在自动导出未触发时手动导出本次采集目录，成功取得两个 die 上 60 类算子记录。
 model: qwen3-4b
 version: 4b
 target: atlas-900-a3-ascend-910c
@@ -38,16 +38,19 @@ updated: 2026-12-30
 ```bash
 msprof --task-time=l1 --ai-core=on --ascendcl=off --runtime-api=off --storage-limit=4096MB \
   vllm serve <MODEL_PATH> ...        # vllm 前台跑在 msprof 下
-# 收尾：
-pkill -TERM -f "vllm [s]erve"; wait
-# 被强杀时手动补导出：
-msprof --export=on --output=<PROF_DIR>/PROF_* --type=text --summary-format=csv
+```
+
+- 收尾时在本任务的管理端确认服务实例归属，仅正常停止该实例，等待前台 msprof 退出。不要按名称批量停止服务。
+- 若异常退出后仍有采集数据但未自动导出，先将 `PROF_RUN_DIR` 设为本次任务对应的单个 PROF 目录，再手动导出。
+
+```bash
+msprof --export=on --output="${PROF_RUN_DIR:?请指定本次采集目录}" --type=text --summary-format=csv
 ```
 
 ## Verification
 
 - 原始贡献者实测。改后成功采得 die8 29.9 万 / die9 31.3 万条算子记录，60 类算子全可见。
-- 采集开销可接受：采集期 P99 E2E 287.83ms vs 无 profiling 291.90ms（开销 1.4%），结论可用。
+- 本次采集期 P99 E2E 为 287.83 ms，无 profiling 时为 291.90 ms，前者低约 1.4%。单次对照无法确定采集开销或加速收益。
 
 ## Limits
 
