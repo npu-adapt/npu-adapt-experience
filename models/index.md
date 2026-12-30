@@ -13,6 +13,7 @@ okf_version: "0.1"
 * [bevfusion](bevfusion/) - 组件复用，包含目标检测和多任务定制工程。
 * [cosmos-predict](cosmos-predict/)
 * [cosmos-transfer](cosmos-transfer/)
+* [deepseek-v4-1-flash](deepseek-v4-1-flash/)
 * [efficientsam3](efficientsam3/) - EfficientSAM3 的模型版本、硬件目标适配经验与证据。
 * [flashocc](flashocc/) - FlashOCC 的模型版本、硬件目标适配经验与证据。
 * [flora](flora/) - Flora 视频数据引擎的模型版本与 NPU 适配经验。
