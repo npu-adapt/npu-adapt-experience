@@ -1,6 +1,7 @@
 # Concepts
 
 * [Qwen3-4B 短输出高并发 DP=2 加 9 档图捕获优于 TP=2，达标档位 20→26 且 P99 E2E -60%](dp2-graph9-short-output-throughput.md)
+* [Qwen3-4B draft_model 投机初始化崩溃 'function' object has no attribute update_draft_model_metadata，hasattr 保护绕过](draft-model-init-aclgraph-order.md)
 * [Qwen3-4B A3 双 die 默认 19 档 cudagraph 捕获触发 EE1023 流资源耗尽，精简到 9 档启动](ee1023-graph-capture-stream-quota.md)
 * [Qwen3-4B FULL_DECODE_ONLY 加 MNS 派生捕获尺寸在 graph capture 阶段 native abort，换回 FULL_AND_PIECEWISE 固定 9 档](full-decode-only-capture-native-abort.md)
 * [Qwen3-4B 残留 vllm 进程占 HBM 致 Engine core initialization failed 被误判配置错误，启动前确认并释放本任务残留占用](hbm-residual-process-cleanup.md)
