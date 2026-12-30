@@ -1,5 +1,6 @@
 # Concepts
 
+* [Attention FLOPs 漏乘 2：应为 4·S²·H·D，旧算力/MFU 全部少算一半](attention-flops-missing-factor-two.md)
 * [Distilled Edge 配置在 NPU 上加载失败：experimental 枚举、teacher stub 与 FP32 t-embed 策略](distilled-edge-experimental-checkpoint-loading.md)
 * [上游配置把 VAE/文本编码器写死在 s3:// 路径，checkpoint_db 优先本地资产映射才能离线加载](local-asset-map-for-s3-checkpoints.md)
 * [共享 env.sh 把 ASCEND_RT_VISIBLE_DEVICES 重置为 0，多 die rank1 报 Invalid device ID](multidie-env-script-resets-visible-devices.md)
