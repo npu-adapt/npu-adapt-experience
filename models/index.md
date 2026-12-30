@@ -23,6 +23,7 @@ okf_version: "0.1"
 * [pi05](pi05/)
 * [qwen3-4b](qwen3-4b/)
 * [qwen3-5-4b](qwen3-5-4b/)
+* [qwen3-8-27b](qwen3-8-27b/)
 * [qwen3-8b](qwen3-8b/)
 * [smolvla](smolvla/)
 * [yolo26](yolo26/) - YOLO26-seg 多光谱分割模型的 NPU 训练适配经验。
