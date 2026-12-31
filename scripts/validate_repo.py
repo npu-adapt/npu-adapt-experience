@@ -24,7 +24,7 @@ FIELDS = {"type", "kind", "id", "title", "summary", "model", "version", "target"
 MODEL_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 TARGET_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 VERSION_RE = re.compile(r"^(?=.*[0-9])[a-z0-9][a-z0-9._+-]*$")
-REQUIRED_ROOT_FILES = ("README.md", "LICENSE", "NOTICE", "TAXONOMY.md", "CONTRIBUTING.md", "docs/COMMIT_CONVENTIONS.md", "docs/MERGE_POLICY.md", ".github/workflows/validate.yml", ".github/workflows/policy.yml", "scripts/validate_repo.py", "scripts/check_pr_issue_link.py", "tests/test_validate_repo.py")
+REQUIRED_ROOT_FILES = ("AGENTS.md", ".github/pull_request_template.md", "README.md", "LICENSE", "NOTICE", "TAXONOMY.md", "CONTRIBUTING.md", "docs/COMMIT_CONVENTIONS.md", "docs/MERGE_POLICY.md", ".github/workflows/validate.yml", ".github/workflows/policy.yml", "scripts/validate_repo.py", "scripts/check_pr_issue_link.py", "tests/test_validate_repo.py")
 SECRET_PATTERNS = (("GitHub token", re.compile(r"\bgh[pousr]_[A-Za-z0-9]{36,}\b")), ("AWS access key", re.compile(r"\bAKIA[0-9A-Z]{16}\b")), ("OpenAI-style key", re.compile(r"\bsk-[A-Za-z0-9_-]{32,}\b")), ("private key", re.compile(r"-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY-----")))
 PRIVATE_INFO_PATTERNS = (
     ("email address", re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")),
@@ -499,6 +499,48 @@ def check_okf(root: Path) -> list[str]:
     return errs
 
 
+def _skipped_dir(path: Path) -> bool:
+    """Model and version discovery ignore directories whose names start with '.' or '_'."""
+    return path.is_dir() and path.name.startswith((".", "_"))
+
+
+def _flag_tree(errs: list[str], root: Path, entry: Path, detail: str) -> None:
+    errs.append(f"{display(entry, root)}: {detail}")
+    if entry.is_dir() and not entry.is_symlink():
+        for child in sorted(entry.rglob("*")):
+            errs.append(f"{display(child, root)}: {detail}")
+
+
+def _check_stage_layout(tdir: Path, root: Path) -> list[str]:
+    """Allow only stage directories and Markdown experiences below a hardware target.
+
+    index.md may be absent at the stage level; leaf index.md is required.
+    """
+    errs: list[str] = []
+    stage_detail = "unexpected stage-level artifact (allowed: index.md, cpu-side, npu-side)"
+    leaf_detail = "unexpected experience-directory artifact (allowed: index.md and experience .md files)"
+    for stage in STAGES:
+        stage_dir = tdir / stage
+        if stage_dir.is_dir():
+            for entry in sorted(stage_dir.iterdir()):
+                if entry.name == "index.md" and entry.is_file():
+                    continue
+                if entry.name in SIDES and entry.is_dir():
+                    continue
+                _flag_tree(errs, root, entry, stage_detail)
+        for side in SIDES:
+            leaf = stage_dir / side
+            if not (leaf / "index.md").is_file():
+                errs.append(f"{display(leaf, root)}/index.md: missing")
+            if not leaf.is_dir():
+                continue
+            for entry in sorted(leaf.iterdir()):
+                if entry.is_file() and entry.suffix == ".md":
+                    continue
+                _flag_tree(errs, root, entry, leaf_detail)
+    return errs
+
+
 def check_public_boundary(root: Path) -> list[str]:
     errs: list[str] = []
     skip = {".git", "__pycache__", ".venv", "node_modules"}
@@ -560,7 +602,7 @@ def validate_repo(root: str | os.PathLike[str]) -> list[str]:
             v = version_dir.name
             prefix = display(version_dir, root_path)
             if not VERSION_RE.fullmatch(v):
-                errs.append(f"{prefix}: expected a model version number in the directory name")
+                errs.append(f"{prefix}: expected a numbered model or custom engineering version in the directory name")
             if not (version_dir / "index.md").is_file():
                 errs.append(f"{prefix}/index.md: missing")
             meta_path = version_dir / "metadata.json"
@@ -600,7 +642,14 @@ def validate_repo(root: str | os.PathLike[str]) -> list[str]:
             target_dirs = sorted(p for p in version_dir.iterdir() if p.is_dir() and not p.name.startswith((".", "_")))
             if set(targets) != {p.name for p in target_dirs}:
                 errs.append(f"{prefix}/metadata.json: targets keys must match target directories")
+            version_dir_detail = "unexpected version-level directory (profiles/reports are not allowed)"
             for p in sorted(version_dir.iterdir()):
+                if _skipped_dir(p):
+                    continue
+                if p.is_dir():
+                    if p.name not in targets:
+                        _flag_tree(errs, root_path, p, version_dir_detail)
+                    continue
                 if p.is_file() and p.name not in {"metadata.json", "index.md"}:
                     errs.append(f"{display(p, root_path)}: unexpected version-level file (profiles/reports are not allowed)")
             for tname, tdata in targets.items():
@@ -615,13 +664,12 @@ def validate_repo(root: str | os.PathLike[str]) -> list[str]:
                 if not (tdir / "index.md").is_file():
                     errs.append(f"{display(tdir, root_path)}/index.md: missing")
                 for p in sorted(tdir.iterdir()):
-                    if p.name not in {"index.md", *STAGES}:
-                        errs.append(f"{display(p, root_path)}: unexpected target-level artifact")
-                for stage in STAGES:
-                    for side in SIDES:
-                        leaf = tdir / stage / side
-                        if not (leaf / "index.md").is_file():
-                            errs.append(f"{display(leaf, root_path)}/index.md: missing")
+                    if p.name == "index.md" and p.is_file():
+                        continue
+                    if p.name in STAGES and p.is_dir():
+                        continue
+                    errs.append(f"{display(p, root_path)}: unexpected target-level artifact")
+                errs.extend(_check_stage_layout(tdir, root_path))
             for rel in actual:
                 parts = Path(rel).parts
                 if len(parts) != 4:
