@@ -70,6 +70,7 @@ stack_driver, stack_torch, stack_torch_npu, stack_framework, updated
 - 当前唯一维护者 `@ltluchao` 使用临时的 PR-only 单维护者例外；第二位 Write 评审人加入后应移除。详见 [docs/MERGE_POLICY.md](docs/MERGE_POLICY.md)。
 - 内容校验器检查固定模板、字段、metadata、相对链接、OKF 索引与部分公开边界；投稿前必须逐项核对 [TAXONOMY.md 的禁止公开信息红线](TAXONOMY.md#8-禁止公开的信息红线)（凭据、人名/隐私、私有仓库与依赖、内网信息、客户信息、受限内容等）。贡献者须对证据、数字口径、脱敏和授权负责。
 - **经验正文禁止隐藏超链接**：不得使用 Markdown 链接/图片、引用式链接、原始 HTML 链接标签或 autolink；内部引用写成反引号里的相对路径，外部来源只能是完整可见的纯文本 URL。校验器会强制拒绝违规写法。
+- **检视 PR 可使用维护者技能**：`committer/skills/npu-experience-pr-review/` 提供按本仓库公开规范检视投稿的技能（含准入/证据/红线细则与校验辅助脚本 `scripts/review_pr.py`）。评审时可用它逐篇核对开源模型归属、版本、证据标准与公开边界；技能只是辅助，最终判定仍以本节与 [CONTRIBUTING.md](CONTRIBUTING.md)、[TAXONOMY.md](TAXONOMY.md)、[docs/MERGE_POLICY.md](docs/MERGE_POLICY.md) 为准。
 
 ## 交流群
 
