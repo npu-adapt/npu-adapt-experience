@@ -22,7 +22,7 @@ import tarfile
 import tempfile
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[3]  # scripts -> skill -> committer -> repo root
+ROOT = Path(__file__).resolve().parents[4]  # scripts -> skill -> skills -> committer -> repo root
 
 
 def git(*args: str, cwd: Path = ROOT) -> str:
